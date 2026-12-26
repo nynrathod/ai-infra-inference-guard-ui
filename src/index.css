@@ -1,111 +1,112 @@
+/* Inference Guard — global styles and design tokens.
+   Keep the font import before other CSS rules. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
+
+@import "tailwindcss";
+
+/* Tailwind v4 theme: generates the custom utility classes. */
+@theme inline {
+	--font-sans: "Inter", sans-serif;
+	--font-mono: "JetBrains Mono", monospace;
+
+	--color-bg: var(--c-bg);
+	--color-bg-t: var(--c-bg-t);
+	--color-card: var(--c-card);
+	--color-fg: var(--c-fg);
+	--color-mut: var(--c-mut);
+	--color-line: var(--c-line);
+	--color-hover: var(--c-hover);
+	--color-pri: var(--c-pri);
+	--color-pri-hover: var(--c-pri-hover);
+	--color-pri-active: var(--c-pri-active);
+	--color-onpri: var(--c-onpri);
+	--color-ok: var(--c-ok);
+	--color-bad: var(--c-bad);
+	--color-alt: var(--c-alt);
+	--color-skeleton: var(--c-skeleton);
+}
+
+/* Light theme */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+	color-scheme: light;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+	--c-bg: #fafafa;
+	--c-bg-t: rgb(250 250 250 / 88%);
+	--c-card: #ffffff;
+	--c-fg: #18181b;
+	--c-mut: #63636b;
+	--c-line: #e4e4e7;
+	--c-hover: #f4f4f5;
+	--c-pri: #4f46e5;
+	--c-pri-hover: #4338ca;
+	--c-pri-active: #3730a3;
+	--c-onpri: #ffffff;
+	--c-ok: #047857;
+	--c-bad: #be123c;
+	--c-alt: #a16207;
+	--c-skeleton: #e4e4e7;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* Dark theme */
+.dark {
+	color-scheme: dark;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+	--c-bg: #09090b;
+	--c-bg-t: rgb(9 9 11 / 88%);
+	--c-card: #131316;
+	--c-fg: #f4f4f5;
+	--c-mut: #a1a1aa;
+	--c-line: #2a2a30;
+	--c-hover: #1f1f23;
+	--c-pri: #818cf8;
+	--c-pri-hover: #6d78f5;
+	--c-pri-active: #5b66f2;
+	--c-onpri: #09090b;
+	--c-ok: #34d399;
+	--c-bad: #fb7185;
+	--c-alt: #fbbf24;
+	--c-skeleton: #2a2a30;
 }
 
-body {
-  margin: 0;
+/* Base styles */
+@layer base {
+	html {
+		@apply bg-bg text-fg font-sans text-sm antialiased;
+	}
+
+	body {
+		@apply min-h-screen;
+	}
+
+	a {
+		@apply text-mut no-underline;
+	}
+
+	a:hover {
+		@apply text-fg;
+	}
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+/* Component styles */
+@layer components {
+	/* Concurrency slot removed by the controller */
+	.slot-stripe {
+		background-image: repeating-linear-gradient(
+			45deg,
+			transparent 0 4px,
+			var(--c-line) 4px 8px
+		);
+	}
+
+	/* Streaming caret for in-flight completions */
+	.caret {
+		color: var(--c-pri);
+		animation: caret-blink 1s steps(2, start) infinite;
+	}
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+@keyframes caret-blink {
+	to {
+		visibility: hidden;
+	}
 }
