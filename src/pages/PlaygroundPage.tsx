@@ -148,13 +148,8 @@ export function PlaygroundPage() {
   return (
     <Layout variant="playground">
       <section className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
-        <Card className="gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <strong className="text-fg">Request</strong>
-            <span className="text-xs text-mut">
-              model <span className="font-mono text-fg">{model}</span>
-            </span>
-          </div>
+        <Card className="flex flex-col gap-3">
+          <strong className="text-fg">Request</strong>
           <Select value={effectiveKey} onValueChange={setSelectedKey}>
             <SelectTrigger label="API key" id="key">
               <SelectValue placeholder="Waiting for the sandbox…" />
@@ -162,10 +157,10 @@ export function PlaygroundPage() {
             <SelectContent>
               {demoKeys.map((entry) => (
                 <SelectItem key={entry.key} value={entry.key}>
-                  {entry.key} · {entry.tenant}
+                  {entry.key} ({entry.tenant})
                 </SelectItem>
               ))}
-              <SelectItem value={wrongKey}>{wrongKey} · 401 demo</SelectItem>
+              <SelectItem value={wrongKey}>{wrongKey}</SelectItem>
             </SelectContent>
           </Select>
           <Textarea
@@ -185,7 +180,7 @@ export function PlaygroundPage() {
           ) : null}
         </Card>
 
-        <Card className="gap-3">
+        <Card className="flex flex-col gap-3">
           <strong className="text-fg">Response</strong>
 
           {error ? (
@@ -202,16 +197,24 @@ export function PlaygroundPage() {
                     200 OK
                   </Badge>
                 ) : (
-                  <span className="rounded-full border border-line px-2.5 py-0.5 text-fg">…</span>
+                  <Badge tone="fg" mono outline="line">
+                    …
+                  </Badge>
                 )}
                 {response.ttftMs !== null ? (
-                  <Badge mono>TTFT {formatDuration(response.ttftMs)}</Badge>
+                  <Badge tone="fg" mono outline="line">
+                    TTFT {formatDuration(response.ttftMs)}
+                  </Badge>
                 ) : null}
                 {response.totalMs !== null ? (
-                  <Badge mono>total {formatDuration(response.totalMs)}</Badge>
+                  <Badge tone="fg" mono outline="line">
+                    total {formatDuration(response.totalMs)}
+                  </Badge>
                 ) : null}
                 {response.tokens !== null ? (
-                  <Badge mono>{response.tokens} tokens</Badge>
+                  <Badge tone="fg" mono outline="line">
+                    {response.tokens} tokens
+                  </Badge>
                 ) : null}
               </div>
               <p className="m-0 text-[15px] leading-[1.7] text-fg">

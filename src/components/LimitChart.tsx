@@ -40,7 +40,7 @@ export function LimitChart({ history, tenants, windowSeconds }: LimitChartProps)
         preserveAspectRatio="none"
         role="img"
         aria-label="Per-tenant concurrency limit over the last minute"
-        className="mt-3 block h-[150px] w-full"
+        className="my-3 block h-[150px] w-full"
       >
         {[25, 50, 75].map((y) => (
           <path
@@ -72,21 +72,11 @@ export function LimitChart({ history, tenants, windowSeconds }: LimitChartProps)
           />
         ) : null}
       </svg>
-      <figcaption className="flex flex-wrap gap-4 text-sm text-mut">
-        {first ? (
-          <span>
-            <span className="text-pri">—</span> {first.name}
-          </span>
-        ) : null}
-        {second ? (
-          <span>
-            <span className="text-alt">- -</span> {second.name}
-          </span>
-        ) : null}
+      <figcaption className="flex flex-wrap gap-2 text-sm">
+        {first ? <span className="text-pri">— {first.name}</span> : null}
+        {second ? <span className="text-alt">- - {second.name}</span> : null}
         {rest.length > 0 ? (
-          <span>
-            <span className="text-mut">+{rest.length}</span> more tenants
-          </span>
+          <span className="text-mut">+{rest.length} more tenants</span>
         ) : null}
       </figcaption>
     </figure>

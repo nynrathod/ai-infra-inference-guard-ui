@@ -17,11 +17,11 @@ export function KpiCard({ label, value, loading }: KpiCardProps) {
     <Card className="px-5 py-4">
       <div className="text-[13px] text-mut">{label}</div>
       {loading ? (
-        <div className="mt-2 h-7 w-16">
+        <div className="mt-1.5">
           <Skeleton className="h-7 w-16" />
         </div>
       ) : (
-        <div className="mt-0.5 font-mono text-kpi text-fg">{value ?? '—'}</div>
+        <div className="font-mono text-kpi text-fg">{value ?? '—'}</div>
       )}
     </Card>
   );

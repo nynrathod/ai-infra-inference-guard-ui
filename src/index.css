@@ -1,37 +1,13 @@
-/* Inference Guard — global styles and design tokens.
-   Keep the font import before other CSS rules. */
+/* Inference Guard console — global styles and design tokens.
+   The font import must stay first: CSS requires @import before other rules. */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
 
 @import "tailwindcss";
 
-/* Tailwind v4 theme: generates the custom utility classes. */
-@theme inline {
-	--font-sans: "Inter", sans-serif;
-	--font-mono: "JetBrains Mono", monospace;
+/* ─── Design tokens ─────────────────────────────────────────────── */
 
-	--color-bg: var(--c-bg);
-	--color-bg-t: var(--c-bg-t);
-	--color-card: var(--c-card);
-	--color-fg: var(--c-fg);
-	--color-mut: var(--c-mut);
-	--color-line: var(--c-line);
-	--color-hover: var(--c-hover);
-	--color-pri: var(--c-pri);
-	--color-pri-hover: var(--c-pri-hover);
-	--color-pri-active: var(--c-pri-active);
-	--color-onpri: var(--c-onpri);
-	--color-ok: var(--c-ok);
-	--color-bad: var(--c-bad);
-	--color-alt: var(--c-alt);
-	--color-skeleton: var(--c-skeleton);
-}
-
-/* Light theme */
 :root {
-	color-scheme: light;
-
 	--c-bg: #fafafa;
-	--c-bg-t: rgb(250 250 250 / 88%);
 	--c-card: #ffffff;
 	--c-fg: #18181b;
 	--c-mut: #63636b;
@@ -44,15 +20,13 @@
 	--c-ok: #047857;
 	--c-bad: #be123c;
 	--c-alt: #a16207;
+	--c-warn: #854d0e;
+	--c-off-fg: #3f3f46;
 	--c-skeleton: #e4e4e7;
 }
 
-/* Dark theme */
 .dark {
-	color-scheme: dark;
-
 	--c-bg: #09090b;
-	--c-bg-t: rgb(9 9 11 / 88%);
 	--c-card: #131316;
 	--c-fg: #f4f4f5;
 	--c-mut: #a1a1aa;
@@ -65,31 +39,70 @@
 	--c-ok: #34d399;
 	--c-bad: #fb7185;
 	--c-alt: #fbbf24;
+	--c-warn: #fbbf24;
+	--c-off-fg: #d4d4d8;
 	--c-skeleton: #2a2a30;
 }
 
-/* Base styles */
+/* ─── Tailwind CSS v4 theme integration ────────────────────────── */
+
+@theme inline {
+	--color-bg: var(--c-bg);
+	--color-card: var(--c-card);
+	--color-fg: var(--c-fg);
+	--color-mut: var(--c-mut);
+	--color-line: var(--c-line);
+	--color-hover: var(--c-hover);
+	--color-pri: var(--c-pri);
+	--color-pri-hover: var(--c-pri-hover);
+	--color-pri-active: var(--c-pri-active);
+	--color-onpri: var(--c-onpri);
+	--color-ok: var(--c-ok);
+	--color-bad: var(--c-bad);
+	--color-alt: var(--c-alt);
+	--color-warn: var(--c-warn);
+	--color-off-fg: var(--c-off-fg);
+	--color-skeleton: var(--c-skeleton);
+
+	--font-sans: "Inter", system-ui, sans-serif;
+	--font-mono: "JetBrains Mono", monospace;
+}
+
+/* ─── Base styles ───────────────────────────────────────────────── */
+
 @layer base {
+	/* Default 16px root so Tailwind rem utilities retain their values. */
 	html {
-		@apply bg-bg text-fg font-sans text-sm antialiased;
+		background: var(--c-bg);
+		color: var(--c-fg);
+		font-family: "Inter", system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
 	}
 
 	body {
-		@apply min-h-screen;
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.5;
+		background: var(--c-bg);
+		color: var(--c-fg);
 	}
 
+	/* Links: muted by default, foreground on hover. */
 	a {
-		@apply text-mut no-underline;
+		color: var(--c-mut);
+		text-decoration: none;
 	}
 
 	a:hover {
-		@apply text-fg;
+		color: var(--c-fg);
 	}
 }
 
-/* Component styles */
+/* ─── Component styles ──────────────────────────────────────────── */
+
 @layer components {
-	/* Concurrency slot removed by the controller */
+	/* Concurrency slot removed by the controller: a diagonal hatch. */
 	.slot-stripe {
 		background-image: repeating-linear-gradient(
 			45deg,
@@ -98,12 +111,14 @@
 		);
 	}
 
-	/* Streaming caret for in-flight completions */
+	/* Streaming caret shown after in-flight completions. */
 	.caret {
 		color: var(--c-pri);
 		animation: caret-blink 1s steps(2, start) infinite;
 	}
 }
+
+/* ─── Animations ────────────────────────────────────────────────── */
 
 @keyframes caret-blink {
 	to {

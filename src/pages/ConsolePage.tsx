@@ -61,7 +61,7 @@ export function ConsolePage() {
     <Layout>
       {/* Signals stale: limits are on hold (design's amber state). */}
       {snapshot?.state.stale ? (
-        <Alert tone="alt" title="Signals stale">
+        <Alert tone="warn" title="Signals stale">
           The controller cannot see the model server; limits are on hold.
         </Alert>
       ) : null}

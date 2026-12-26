@@ -17,7 +17,7 @@ export function RequestLog({ entries, loading }: RequestLogProps) {
     return (
       <div className="mt-2 flex flex-col gap-2 font-mono text-xs">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-4 rounded bg-line motion-safe:animate-pulse" />
+          <div key={i} className="h-3.5 rounded-[6px] bg-line motion-safe:animate-pulse" />
         ))}
       </div>
     );
@@ -41,7 +41,7 @@ export function RequestLog({ entries, loading }: RequestLogProps) {
         return (
           <li
             key={`${entry.tenant}-${index}`}
-            className="flex justify-between gap-2 border-b border-line py-1.5 last:border-b-0"
+            className="flex justify-between gap-2 border-b border-line py-[7px]"
           >
             <span className="text-fg">{entry.tenant}</span>
             <span className={ok ? 'text-ok' : 'text-bad'}>

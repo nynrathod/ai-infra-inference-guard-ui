@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-semibold text-fg shadow-lg"
+            className="rounded border border-line bg-card px-3.5 py-2 text-sm font-semibold text-fg shadow-lg"
           >
             {t.message}
           </div>
