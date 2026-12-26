@@ -3,6 +3,11 @@
  * traffic controls that drive the in-process load generator, the
  * concurrency-limit chart and the recent request log. Everything renders
  * from the single overview snapshot the store polls once per second.
+ *
+ * The traffic buttons only ever name tenants the gateway actually reports —
+ * no hardcoded fallbacks. A deployment with one tenant simply disables the
+ * burst button instead of sending a name the gateway would reject; the
+ * gateway's own error text is surfaced in the toast, never swallowed.
  */
 import { useState } from 'react';
 import { KpiCard } from '../components/KpiCard';
@@ -14,6 +19,7 @@ import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
+import { ApiError } from '../lib/http';
 import { sendTraffic } from '../services/gateway';
 import { useApp } from '../store/AppStore';
 
@@ -26,8 +32,12 @@ export function ConsolePage() {
   const loading = overview === null;
   const snapshot = overview;
 
-  const firstTenant = snapshot?.tenants[0]?.name ?? 'tenant-a';
-  const secondTenant = snapshot?.tenants[1]?.name ?? 'tenant-b';
+  // Tenants come from the live snapshot only. While it is loading (or the
+  // poll is failing) there is no honest tenant name to send, so the buttons
+  // below stay disabled rather than inventing one.
+  const tenants = snapshot?.tenants ?? [];
+  const firstTenant = tenants[0]?.name ?? null;
+  const secondTenant = tenants[1]?.name ?? null;
 
   const run = async (action: Parameters<typeof sendTraffic>[1], label: string, id: 'flood' | 'burst' | 'stop') => {
     if (!state.session) {
@@ -37,8 +47,11 @@ export function ConsolePage() {
     try {
       await sendTraffic(state.session.token, action);
       toast(label);
-    } catch {
-      toast('The gateway rejected the traffic command.');
+    } catch (err) {
+      // Surface the gateway's own reason (e.g. the unknown-tenant
+      // rejection); only fall back to a generic line when the network
+      // itself failed, so a rejection is never a mystery in devtools.
+      toast(err instanceof ApiError ? err.message : 'Could not reach the gateway.');
     } finally {
       setBusy(null);
     }
@@ -72,12 +85,15 @@ export function ConsolePage() {
         )}
       </section>
 
-      {/* Traffic controls. */}
+      {/* Traffic controls: enabled only for tenants the snapshot confirms. */}
       <section className="flex flex-wrap items-center gap-3">
         <Button
           variant="primary"
           working={busy === 'flood'}
+          disabled={!firstTenant}
+          title={firstTenant ? undefined : 'Waiting for the live tenant list…'}
           onClick={() =>
+            firstTenant &&
             run(
               { action: 'start', tenant: firstTenant, concurrency: 16 },
               `Flooding ${firstTenant}`,
@@ -85,11 +101,14 @@ export function ConsolePage() {
             )
           }
         >
-          Flood {firstTenant}
+          {firstTenant ? `Flood ${firstTenant}` : 'Flood…'}
         </Button>
         <Button
           working={busy === 'burst'}
+          disabled={!secondTenant}
+          title={secondTenant ? undefined : 'Needs a second configured tenant'}
           onClick={() =>
+            secondTenant &&
             run(
               { action: 'burst', tenant: secondTenant, count: 3 },
               `Sent 3 as ${secondTenant}`,
@@ -97,7 +116,7 @@ export function ConsolePage() {
             )
           }
         >
-          Send 3 as {secondTenant}
+          {secondTenant ? `Send 3 as ${secondTenant}` : 'Send 3 as…'}
         </Button>
         <Button
           working={busy === 'stop'}
@@ -106,7 +125,9 @@ export function ConsolePage() {
           Stop traffic
         </Button>
         <span className="text-mut">
-          The noisy tenant is cut hardest. The light one still gets through.
+          {!loading && tenants.length < 2
+            ? 'This gateway has only one demo tenant configured — deploy with two demo keys to drive the noisy-neighbor story.'
+            : 'The noisy tenant is cut hardest. The light one still gets through.'}
         </span>
       </section>
 

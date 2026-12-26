@@ -65,7 +65,7 @@ export function PlaygroundPage() {
   const effectiveKey = selectedKey || demoKeys[0]?.key || '';
 
   const curlCommand = useMemo(() => {
-    const key = selectedKey || demoKeys[0]?.key || 'dev-key-a';
+    const key = selectedKey || demoKeys[0]?.key || '<demo-api-key>';
     const sandbox = state.session?.token ?? '<sandbox-key>';
     return [
       `curl -N ${apiBaseUrl}/v1/chat/completions \\`,

@@ -26,8 +26,10 @@ export function RequestLog({ entries, loading }: RequestLogProps) {
   if (entries.length === 0) {
     return (
       <p className="mt-2 text-sm text-mut">
-        No traffic yet. Press <span className="font-semibold text-fg">Flood tenant-a</span> to
-        see requests here.
+        No traffic yet. Press{' '}
+        <span className="font-semibold text-fg">Flood</span> or{' '}
+        <span className="font-semibold text-fg">Send 3</span> above to see requests
+        here.
       </p>
     );
   }
