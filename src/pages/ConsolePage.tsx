@@ -145,11 +145,6 @@ export function ConsolePage() {
 					title={
 						secondTenant
 							? undefined
-							: "Needs a second configured tenant"
-					}
-					title={
-						secondTenant
-							? undefined
 							: "Needs a second configured tenant — set the DEMO_KEYS secret to key=tenant,key=tenant and redeploy"
 					}
 					onClick={() =>
