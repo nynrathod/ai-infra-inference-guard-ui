@@ -257,21 +257,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
 		}
 	}, [state.session, state.status, mint]);
 
-	// Poll the overview once per second while a session is live.
+	// Poll the overview while a session is live — but only as often as the
+	// data actually moves. While anything changes (traffic running, limits
+	// moving, counters ticking) the console is live at ~1 Hz; once the
+	// snapshot is byte-identical tick after tick the poll backs off in steps
+	// to 10 s. Any change — including the user pressing a traffic button,
+	// which immediately moves the admitted/shed counters — snaps straight
+	// back to 1 Hz, so the demo never feels stale, yet an idle, unwatched
+	// console stops hammering the gateway forever.
 	useEffect(() => {
 		if (!state.session) {
 			return;
 		}
 		const token = state.session.token;
 		let cancelled = false;
+		let quietTicks = 0;
+		let lastDigest = "";
+		let timer: number | undefined;
+
+		const delayFor = (ticks: number) =>
+			ticks <= 8
+				? pollIntervalMs
+				: ticks <= 16
+					? pollIntervalMs * 2
+					: ticks <= 24
+						? pollIntervalMs * 4
+						: pollIntervalMs * 10;
+
+		const schedule = (ms: number) => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => void poll(), ms);
+		};
 
 		const poll = async () => {
+			// Skip the request entirely while the tab is backgrounded; retry
+			// later, and refresh the instant it becomes visible again.
+			if (document.hidden) {
+				schedule(pollIntervalMs);
+				return;
+			}
 			const controller = new AbortController();
 			try {
 				const snapshot = await fetchOverview(token, controller.signal);
-				if (!cancelled) {
-					dispatch({ type: "overview-succeeded", snapshot });
+				if (cancelled) {
+					return;
 				}
+				const digest = JSON.stringify(snapshot);
+				if (digest === lastDigest) {
+					quietTicks += 1;
+				} else {
+					quietTicks = 0;
+				}
+				lastDigest = digest;
+				dispatch({ type: "overview-succeeded", snapshot });
+				schedule(delayFor(quietTicks));
 			} catch (err) {
 				if (cancelled || (err as Error).name === "AbortError") {
 					return;
@@ -287,26 +326,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
 						return;
 					}
 					dispatch({ type: "overview-failed", notice: err.message });
+					schedule(pollIntervalMs);
 					return;
 				}
 				dispatch({
 					type: "overview-failed",
 					notice: "Lost the gateway. The demo may be waking up from zero…",
 				});
+				schedule(pollIntervalMs);
 			}
 		};
 
-		// The dashboard is live at ~1 Hz, but only while the tab is actually
-		// watched: skip ticks while the tab is backgrounded, then refresh the
-		// instant it becomes visible again so the charts never look stale.
 		void poll();
-		const timer = window.setInterval(() => {
-			if (document.hidden) return;
-			void poll();
-		}, pollIntervalMs);
 
 		const onVisible = () => {
 			if (!document.hidden && !cancelled) {
+				schedule(pollIntervalMs);
 				void poll();
 			}
 		};
@@ -314,7 +349,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 		return () => {
 			cancelled = true;
-			window.clearInterval(timer);
+			window.clearTimeout(timer);
 			document.removeEventListener("visibilitychange", onVisible);
 		};
 	}, [state.session, mint]);
